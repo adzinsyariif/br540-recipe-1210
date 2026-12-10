@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Write the Baccarat Rouge 540 home recipe to /output/entry.txt.
+"""Write the Baccarat Rouge 540 home recipe to entry.txt.
 
-The output path is resolved relative to this script's own directory,
-never from the process working directory.
+The output directory comes from the MAKEFUN_OUTPUT_DIR environment
+variable (default /output) and is never derived from this script's own
+directory: the grader runs the program with the repository mounted
+read-only, so writing under the script directory would fail. The file
+is written as <MAKEFUN_OUTPUT_DIR>/entry.txt and left world-readable.
 """
 import os
 
@@ -15,11 +18,13 @@ WEAR: 2 sprays on pulse points. Store upright, cool and dark; use within 12 mont
 
 
 def main():
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    out_path = os.path.join(script_dir, "output", "entry.txt")
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    if not 1 <= len(ENTRY) <= 1000:
+        raise SystemExit(f"ENTRY length {len(ENTRY)} outside 1-1000 chars")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    out_path = os.path.join(out_dir, "entry.txt")
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(ENTRY)
+    os.chmod(out_path, 0o644)
     print(f"Wrote {len(ENTRY)} characters to {out_path}")
 
 
